@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% set title = "需求功能清单" %}
+{% block content %}
+<div class="toolbar">
+  <form method="get" class="search">
+    <select name="source_module" onchange="this.form.submit()">
+      <option value="">全部原表模块</option>
+      {% for name in source_modules %}
+        <option value="{{ name }}" {% if selected_source_module == name %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">全部状态</option>
+      {% for item in status_options %}
+        <option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <input name="q" value="{{ q }}" placeholder="搜索功能点/说明">
+    <button type="submit">筛选</button>
+    {% if selected_source_module or selected_status or q %}
+      <a class="button ghost" href="/requirements">重置</a>
+    {% endif %}
+  </form>
+  <div class="actions">
+    <a class="button ghost" href="/requirements/dashboard">完成度看板</a>
+    <span class="muted-text">当前 {{ total }} 条</span>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Excel模块</th>
+        <th>功能点</th>
+        <th>功能明细</th>
+        <th>说明</th>
+        <th>系统映射</th>
+        <th>页面/接口</th>
+        <th>测试结果</th>
+        <th>优先级</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.source_module }}</td>
+        <td>
+          {% if user.role == "admin" and item.page_path %}
+            <a class="jump-link" href="{{ item.page_path }}" title="进入具体功能页面">{{ item.function_point }}</a>
+          {% else %}
+            {{ item.function_point }}
+          {% endif %}
+        </td>
+        <td>{{ item.detail }}</td>
+        <td class="desc-cell">{{ item.description }}</td>
+        <td>{{ item.module_title }}</td>
+        <td class="desc-cell">
+          {% if item.page_path %}
+            {% if user.role == "admin" %}
+              <a class="jump-link" href="{{ item.page_path }}">{{ item.page_path }}</a>
+            {% else %}
+              {{ item.page_path }}
+            {% endif %}
+          {% endif %}
+        </td>
+        <td class="desc-cell">{{ item.test_result }}</td>
+        <td><span class="status">{{ item.priority }}</span></td>
+        <td><span class="status">{{ item.display_status }}</span></td>
+        <td>
+          <form method="post" action="/requirements/{{ item.id }}/status" class="inline-approval">
+            <select name="delivery_status">
+              {% for status in status_options %}
+                <option value="{{ status }}" {% if item.display_status == status %}selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+            <select name="priority">
+              {% for priority in priority_options %}
+                <option value="{{ priority }}" {% if item.priority == priority %}selected{% endif %}>{{ priority }}</option>
+              {% endfor %}
+            </select>
+            <input name="test_result" value="{{ item.test_result }}" placeholder="测试结果">
+            <button type="submit">保存</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not items %}
+      <tr><td colspan="11" class="empty">暂无需求</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

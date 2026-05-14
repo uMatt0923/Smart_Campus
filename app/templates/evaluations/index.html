@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set title = "教学评价中心" %}
+{% block content %}
+<div class="hero compact">
+  <h1>教学评价中心</h1>
+  <p>集中发布评教任务，查看参评率、平均分、指标得分和教师综合评价结果。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>评教任务</span><strong>{{ summaries|length }}</strong></div>
+  <div class="metric warn"><span>平均参评率</span><strong>{{ overall_rate }}%</strong></div>
+  <div class="metric"><span>综合均分</span><strong>{{ overall_average }}</strong></div>
+  <div class="metric"><span>评价指标</span><strong>{{ indicators|length }}</strong></div>
+</div>
+
+{% if can_create %}
+<section class="form-panel">
+  <h2 class="section-title">发布评教任务</h2>
+  <form method="post" action="/evaluations/task" class="form-grid">
+    <label><span>任务名称</span><input name="task_name" required placeholder="如：2026春学生评教"></label>
+    <label><span>评价对象</span><input name="target_name" required placeholder="教师姓名"></label>
+    <label><span>班级</span><input name="class_name" placeholder="为空则面向全部学生"></label>
+    <label>
+      <span>状态</span>
+      <select name="status">
+        <option>进行中</option>
+        <option>未开始</option>
+        <option>已结束</option>
+      </select>
+    </label>
+    <label><span>开始日期</span><input name="start_date" placeholder="2026-05-09"></label>
+    <label><span>结束日期</span><input name="end_date" placeholder="2026-05-20"></label>
+    <div class="form-actions full">
+      <button type="submit">发布任务</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<div class="report-grid section-gap">
+  <section class="report-panel">
+    <h2 class="section-title">任务参评率</h2>
+    {% for item in summaries %}
+      <a class="todo-item" href="/evaluations/task/{{ item.id }}">
+        <span>{{ item.target }} · {{ item.class_name or "全部班级" }}</span>
+        <strong>{{ item.name }}</strong>
+        <div class="bar"><i style="width: {{ item.rate }}%"></i></div>
+        <em>{{ item.submitted }} / {{ item.total }}，{{ item.rate }}%，均分 {{ item.average }}</em>
+      </a>
+    {% endfor %}
+    {% if not summaries %}<div class="empty-card">暂无评教任务</div>{% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">教师综合评价</h2>
+    {% for row in teacher_summary %}
+      <div class="bar-row">
+        <span>{{ row.teacher }}</span>
+        <div class="bar"><i style="width: {{ row.average }}%"></i></div>
+        <em>{{ row.average }}</em>
+      </div>
+    {% endfor %}
+    {% if not teacher_summary %}<div class="empty-card">暂无教师评价汇总</div>{% endif %}
+  </section>
+</div>
+
+<h2 class="section-title section-gap">评教任务明细</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>任务</th><th>教师</th><th>班级</th><th>起止日期</th><th>参评率</th><th>均分</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for item in summaries %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.target }}</td>
+        <td>{{ item.class_name or "全部" }}</td>
+        <td>{{ item.start_date }} - {{ item.end_date }}</td>
+        <td>{{ item.submitted }} / {{ item.total }}，{{ item.rate }}%</td>
+        <td>{{ item.average }}</td>
+        <td><span class="status">{{ item.status }}</span></td>
+        <td class="op">
+          <a href="/evaluations/task/{{ item.id }}">查看结果</a>
+          {% if can_create %}<a href="/records/evaluations/{{ item.id }}/edit">编辑</a>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not summaries %}<tr><td colspan="8" class="empty">暂无数据</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

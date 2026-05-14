@@ -1,0 +1,100 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "智慧校园管理系统" }}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=2026051402">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">智慧校园</div>
+    <nav>
+      {% set current_path = request.url.path %}
+      <a href="/" class="nav-link">首页仪表盘</a>
+
+      {% if user.role in ["student", "teacher", "academic", "youth"] %}
+      <details class="nav-section" {% if current_path.startswith("/student") or current_path.startswith("/teacher") or current_path.startswith("/academic") or current_path.startswith("/youth") %}open{% endif %}>
+        <summary>我的工作台</summary>
+        {% if user.role == "student" %}
+          <a href="/student/workbench" class="nav-link">学生工作台</a>
+          <a href="/student/actions" class="nav-link">学生操作中心</a>
+        {% endif %}
+        {% if user.role == "teacher" %}
+          <a href="/teacher/workbench" class="nav-link">教师工作台</a>
+        {% endif %}
+        {% if user.role == "academic" %}
+          <a href="/academic/workbench" class="nav-link">教务科工作台</a>
+        {% endif %}
+        {% if user.role == "youth" %}
+          <a href="/youth/workbench" class="nav-link">团委工作台</a>
+        {% endif %}
+      </details>
+      {% endif %}
+
+      <details class="nav-section" {% if current_path.startswith("/approvals") or current_path.startswith("/reports") or current_path.startswith("/resources") or current_path.startswith("/evaluations") %}open{% endif %}>
+        <summary>业务中心</summary>
+        {% if user.role in ["admin", "academic", "youth", "teacher"] %}
+          <a href="/approvals" class="nav-link">审批中心</a>
+        {% endif %}
+        {% if user.role in ["admin", "academic", "youth", "leader"] %}
+          <a href="/reports" class="nav-link">统计报表</a>
+        {% endif %}
+        {% if user.role in ["admin", "teacher", "academic", "leader"] %}
+          <a href="/resources" class="nav-link">教学资源库</a>
+          <a href="/evaluations" class="nav-link">教学评价中心</a>
+        {% endif %}
+      </details>
+
+      {% if user.role in ["admin", "academic", "youth", "leader"] %}
+      <details class="nav-section" {% if current_path.startswith("/requirements") %}open{% endif %}>
+        <summary>需求与验收</summary>
+        <a href="/requirements/dashboard" class="nav-link">需求完成度</a>
+        <a href="/requirements" class="nav-link">需求功能清单</a>
+      </details>
+      {% endif %}
+
+      <details class="nav-section" {% if current_path.startswith("/records") %}open{% endif %}>
+        <summary>数据台账</summary>
+        {% for group in module_groups %}
+          <details class="nav-subsection" {% if current_path.startswith("/records") %}open{% endif %}>
+            <summary>{{ group.title }}</summary>
+            {% for key in group["items"] %}
+              {% set item = modules[key] %}
+              <a href="/records/{{ key }}" class="nav-link"><span>{{ item.icon }}</span> {{ item.title }}</a>
+            {% endfor %}
+          </details>
+        {% endfor %}
+      </details>
+
+      {% if user.role in ["admin", "academic", "youth", "leader"] %}
+      <details class="nav-section" {% if current_path.startswith("/security") or current_path.startswith("/ops") or current_path.startswith("/health") or current_path.startswith("/evidence/audit") %}open{% endif %}>
+        <summary>系统管理</summary>
+        <a href="/evidence/audit" class="nav-link">附件下载审计</a>
+        {% if user.role in ["admin", "leader"] %}
+          <a href="/security/audit" class="nav-link">安全与审计</a>
+          <a href="/ops" class="nav-link">部署与运维</a>
+        {% endif %}
+        <a href="/health" class="nav-link">数据结构检查</a>
+      </details>
+      {% endif %}
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <strong>{{ title or "工作台" }}</strong>
+        <span class="muted">智慧校园综合服务平台</span>
+      </div>
+      <div class="userbox">
+        {{ user.display_name if user else "" }}
+        <a href="/logout">退出</a>
+      </div>
+    </header>
+    <section class="content">
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>
+

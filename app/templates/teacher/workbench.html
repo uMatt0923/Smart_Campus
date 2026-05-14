@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% set title = "教师工作台" %}
+{% block content %}
+<div class="hero compact">
+  <h1>{{ user.display_name }}的教师工作台</h1>
+  <p>集中处理课程考勤、调课申请、成绩录入、教学文档提交和评教反馈。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>我的课程</span><strong>{{ courses|length }}</strong></div>
+  <div class="metric warn"><span>调课申请</span><strong>{{ changes|length }}</strong></div>
+  <div class="metric"><span>成绩记录</span><strong>{{ grades|length }}</strong></div>
+  <div class="metric"><span>教学资源</span><strong>{{ resources|length }}</strong></div>
+</div>
+
+<div class="toolbar">
+  <div class="actions">
+    <a class="button ghost" href="/resources">进入教学资源库</a>
+    <a class="button ghost" href="/evaluations">查看评教结果</a>
+    <a class="button ghost" href="/records/teaching_documents">教学文档台账</a>
+  </div>
+</div>
+
+<div class="student-action-grid">
+  <section class="form-panel">
+    <h2 class="section-title">课堂考勤登记</h2>
+    <form method="post" action="/teacher/attendance" class="stack-form">
+      <label><span>日期</span><input name="date" placeholder="2026-05-08" required></label>
+      <label><span>课程</span><input name="course" required></label>
+      <label><span>班级</span><input name="class_name" required></label>
+      <label><span>应到</span><input name="expected" required></label>
+      <label><span>实到</span><input name="actual" required></label>
+      <button type="submit">保存考勤</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">调课/代课/停课申请</h2>
+    <form method="post" action="/teacher/course-change" class="stack-form">
+      <label>
+        <span>类型</span>
+        <select name="change_type">
+          <option>调课</option>
+          <option>代课</option>
+          <option>停课</option>
+        </select>
+      </label>
+      <label><span>课程</span><input name="course" required></label>
+      <label><span>原时间</span><input name="original_time" required></label>
+      <label><span>调整后</span><input name="adjusted_to" required></label>
+      <button type="submit">提交审核</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">成绩录入</h2>
+    <form method="post" action="/teacher/grade" class="stack-form">
+      <label><span>学号</span><input name="student_no" required></label>
+      <label><span>姓名</span><input name="student_name" required></label>
+      <label><span>课程</span><input name="course" required></label>
+      <label><span>平时</span><input name="regular" required></label>
+      <label><span>期中</span><input name="midterm" required></label>
+      <label><span>期末</span><input name="final" required></label>
+      <button type="submit">保存成绩</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">教学文档提交</h2>
+    <form method="post" action="/teacher/document" class="stack-form">
+      <label>
+        <span>文档类型</span>
+        <select name="doc_type">
+          <option>教学计划</option>
+          <option>实训教学计划</option>
+          <option>实训材料申购表</option>
+          <option>教改计划</option>
+          <option>思政典型案例</option>
+        </select>
+      </label>
+      <label><span>课程</span><input name="course" required></label>
+      <label><span>标题</span><input name="title" required></label>
+      <label><span>附件说明</span><input name="attachment_note" placeholder="演示版先填写附件说明，后续升级文件上传"></label>
+      <button type="submit">提交文档</button>
+    </form>
+  </section>
+</div>
+
+<h2 class="section-title section-gap">我的课程</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>课程</th><th>班级</th><th>学期</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for row in courses %}
+        <tr><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("班级", "") }}</td><td>{{ row.data.get("学期", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+      {% endfor %}
+      {% if not courses %}
+        <tr><td colspan="4" class="empty">暂无课程</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title section-gap">我的评教任务</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>任务</th><th>班级</th><th>开始</th><th>结束</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for row in evaluations %}
+        <tr><td>{{ row.data.get("任务名称", "") }}</td><td>{{ row.data.get("班级", "") }}</td><td>{{ row.data.get("开始日期", "") }}</td><td>{{ row.data.get("结束日期", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+      {% endfor %}
+      {% if not evaluations %}
+        <tr><td colspan="5" class="empty">暂无评教任务</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

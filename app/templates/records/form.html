@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set title = config.title %}
+{% block content %}
+<form class="form-panel" method="post" action="{{ action }}">
+  {% if is_grade %}
+  <div class="notice">
+    成绩规则：总评 = 平时 30% + 期中 30% + 期末 40%，保存时自动计算总评和等级。
+  </div>
+  {% endif %}
+  <div class="form-grid">
+    {% for field in config.fields %}
+    <label>
+      <span>{{ field }}</span>
+      <input name="{{ field }}" value="{{ record.get(field, '') }}">
+    </label>
+    {% endfor %}
+    <label>
+      <span>状态</span>
+      <select name="status">
+        {% for status in config.get("statuses", ["正常", "停用"]) %}
+          <option value="{{ status }}" {% if record.get("status", "正常") == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="full">
+      <span>备注</span>
+      <textarea name="remark" rows="3">{{ record.get("remark", "") }}</textarea>
+    </label>
+  </div>
+  <div class="form-actions">
+    <a class="button ghost" href="/records/{{ module }}">返回</a>
+    <button class="button" type="submit">保存</button>
+  </div>
+</form>
+{% endblock %}

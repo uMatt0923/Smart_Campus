@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% set title = "部署与运维" %}
+{% block content %}
+<div class="hero compact">
+  <h1>部署与运维</h1>
+  <p>查看运行配置、数据库、备份、上传文件和应用日志状态。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>监听地址</span><strong>{{ settings.host }}:{{ settings.port }}</strong></div>
+  <div class="metric"><span>数据库大小</span><strong>{{ db_size }}</strong></div>
+  <div class="metric"><span>数据表数量</span><strong>{{ db_tables }}</strong></div>
+  <div class="metric warn"><span>上传文件</span><strong>{{ upload_size }}</strong></div>
+</div>
+
+<section class="form-panel">
+  <h2 class="section-title">运行路径</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>数据目录</th><td class="desc-cell">{{ data_dir }}</td></tr>
+        <tr><th>数据库文件</th><td class="desc-cell">{{ db_path }}</td></tr>
+        <tr><th>日志目录</th><td class="desc-cell">{{ log_dir }}</td></tr>
+        <tr><th>热重载</th><td>{{ "开启" if settings.reload else "关闭" }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="report-grid section-gap">
+  <section class="report-panel">
+    <h2 class="section-title">最近备份</h2>
+    <table>
+      <thead><tr><th>文件</th><th>大小</th></tr></thead>
+      <tbody>
+        {% for item in backup_files %}
+          <tr><td class="desc-cell">{{ item.name }}</td><td>{{ item.size }}</td></tr>
+        {% endfor %}
+        {% if not backup_files %}<tr><td colspan="2" class="empty">暂无备份文件</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">日志文件</h2>
+    <table>
+      <thead><tr><th>文件</th><th>大小</th></tr></thead>
+      <tbody>
+        {% for item in log_files %}
+          <tr><td class="desc-cell">{{ item.name }}</td><td>{{ item.size }}</td></tr>
+        {% endfor %}
+        {% if not log_files %}<tr><td colspan="2" class="empty">暂无日志文件</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="form-panel section-gap">
+  <h2 class="section-title">运维动作</h2>
+  <div class="actions">
+    <a class="button ghost" href="/health">数据结构检查</a>
+    <a class="button ghost" href="/security/audit">安全审计</a>
+    <a class="button ghost" href="/evidence/audit">附件下载审计</a>
+  </div>
+</section>
+{% endblock %}

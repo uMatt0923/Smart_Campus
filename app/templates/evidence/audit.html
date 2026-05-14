@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set title = "附件下载审计" %}
+{% block content %}
+<div class="hero compact">
+  <h1>附件下载审计</h1>
+  <p>记录德育证明材料和团委任务凭证的下载人、角色、时间和来源记录。</p>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>模块</th><th>记录ID</th><th>文件</th><th>下载人</th><th>角色</th><th>时间</th></tr>
+    </thead>
+    <tbody>
+      {% for row in logs %}
+      <tr>
+        <td>{{ row.id }}</td>
+        <td>{{ row.module }}</td>
+        <td>{{ row.record_id }}</td>
+        <td class="desc-cell">{{ row.file_path }}</td>
+        <td>{{ row.operator }}</td>
+        <td>{{ row.operator_role }}</td>
+        <td>{{ row.created_at }}</td>
+      </tr>
+      {% endfor %}
+      {% if not logs %}
+      <tr><td colspan="7" class="empty">暂无下载记录</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

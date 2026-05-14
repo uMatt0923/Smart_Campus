@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+data/*.db
+data/backups/
+data/import_previews/
+data/logs/
+data/uploads/
+*.db-wal
+*.db-shm
+.env
+server.log
+server.err.log

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set title = "学生工作台" %}
+{% block content %}
+<div class="hero compact">
+  <h1>{{ user.display_name }}的学生工作台</h1>
+  <p>集中查看课程、成绩、社团报名、德育进度、评教历史、任务凭证和荣誉档案。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>课程数</span><strong>{{ courses|length }}</strong></div>
+  <div class="metric"><span>成绩记录</span><strong>{{ grades|length }}</strong></div>
+  <div class="metric warn"><span>德育进度</span><strong>{{ progress }}%</strong></div>
+  <div class="metric"><span>荣誉记录</span><strong>{{ honors|length }}</strong></div>
+</div>
+
+<div class="toolbar">
+  <div class="actions">
+    <a class="button" href="/student/actions">去提交报名/申报/评教</a>
+    <a class="button ghost" href="/records/grades">查看成绩模块</a>
+    <a class="button ghost" href="/records/moral_records">查看德育模块</a>
+  </div>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">我的成绩</h2>
+    <table>
+      <thead><tr><th>课程</th><th>总评</th><th>等级</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in grades %}
+        <tr><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("总评", "") }}</td><td>{{ row.data.get("总评等级", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not grades %}<tr><td colspan="4" class="empty">暂无成绩</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">德育 100 小时进度</h2>
+    <div class="bar-row">
+      <span>已通过</span>
+      <div class="bar"><i style="width: {{ progress }}%"></i></div>
+      <em>{{ approved_hours }}h</em>
+    </div>
+    <div class="bar-row">
+      <span>待审核</span>
+      <div class="bar pending"><i style="width: {{ pending_hours }}%"></i></div>
+      <em>{{ pending_hours }}h</em>
+    </div>
+    <table>
+      <thead><tr><th>活动</th><th>日期</th><th>时长</th><th>定位</th><th>材料</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in moral_records %}
+        <tr>
+          <td>{{ row.data.get("活动内容", "") }}</td>
+          <td>{{ row.data.get("日期", "") }}</td>
+          <td>{{ row.data.get("时长", "") }}</td>
+          <td>{{ row.data.get("定位说明", "") }}</td>
+          <td>{% if row.data.get("证明材料") %}<a href="/evidence/moral_records/{{ row.id }}/download">下载</a>{% else %}<span class="muted-text">无</span>{% endif %}</td>
+          <td><span class="status">{{ row.status }}</span></td>
+        </tr>
+        {% endfor %}
+        {% if not moral_records %}<tr><td colspan="6" class="empty">暂无德育记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">我的社团报名</h2>
+    <table>
+      <thead><tr><th>社团</th><th>报名时间</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in signups %}
+        <tr><td>{{ row.data.get("社团", "") }}</td><td>{{ row.data.get("报名时间", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not signups %}<tr><td colspan="3" class="empty">暂无报名记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">我的评教历史</h2>
+    <table>
+      <thead><tr><th>任务</th><th>评分</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in evaluations %}
+        <tr><td>{{ row.data.get("评教任务", "") }}</td><td>{{ row.data.get("评分", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not evaluations %}<tr><td colspan="3" class="empty">暂无评教提交</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">我的任务凭证</h2>
+    <table>
+      <thead><tr><th>任务</th><th>说明</th><th>定位</th><th>材料</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in tasks %}
+        <tr>
+          <td>{{ row.data.get("任务名称", "") }}</td>
+          <td>{{ row.data.get("说明", "") }}</td>
+          <td>{{ row.data.get("定位说明", "") }}</td>
+          <td>{% if row.data.get("证明材料") %}<a href="/evidence/task_submissions/{{ row.id }}/download">下载</a>{% else %}<span class="muted-text">无</span>{% endif %}</td>
+          <td><span class="status">{{ row.status }}</span></td>
+        </tr>
+        {% endfor %}
+        {% if not tasks %}<tr><td colspan="5" class="empty">暂无任务凭证</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">我的荣誉档案</h2>
+    <table>
+      <thead><tr><th>荣誉</th><th>日期</th><th>发布部门</th></tr></thead>
+      <tbody>
+        {% for row in honors %}
+        <tr><td>{{ row.data.get("表彰名称", "") }}</td><td>{{ row.data.get("表彰日期", "") }}</td><td>{{ row.data.get("发布部门", "") }}</td></tr>
+        {% endfor %}
+        {% if not honors %}<tr><td colspan="3" class="empty">暂无荣誉记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

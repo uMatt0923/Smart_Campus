@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set title = config.title %}
+{% block content %}
+<div class="toolbar">
+  <form method="get" class="search">
+    <input name="q" value="{{ q }}" placeholder="按关键字搜索">
+    <button type="submit">搜索</button>
+  </form>
+  <div class="actions">
+    <a class="button ghost" href="/records/{{ module }}/template">下载模板</a>
+    <a class="button ghost" href="/records/{{ module }}/export">导出 Excel</a>
+    {% if writable %}
+      <a class="button" href="/records/{{ module }}/new">新增</a>
+    {% endif %}
+  </div>
+</div>
+{% if writable %}
+<form class="import-panel" method="post" action="/records/{{ module }}/preview" enctype="multipart/form-data">
+  <span>批量导入预览</span>
+  <input type="file" name="file" accept=".xlsx" required>
+  <button type="submit">上传并校验</button>
+</form>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        {% for field in config.fields %}<th>{{ field }}</th>{% endfor %}
+        <th>状态</th>
+        <th>备注</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in records %}
+      <tr>
+        <td>{{ row.id }}</td>
+        {% for field in config.fields %}<td>{{ row.get(field, "") }}</td>{% endfor %}
+        <td><span class="status">{{ row.status }}</span></td>
+        <td>{{ row.remark }}</td>
+        <td class="op">
+          {% if writable %}
+            <a href="/records/{{ module }}/{{ row.id }}/edit">编辑</a>
+          {% else %}
+            <span class="muted-text">只读</span>
+          {% endif %}
+          {% if writable %}
+            {% for next_status in config.get("transitions", []) %}
+              {% if row.status != next_status %}
+              <form method="post" action="/records/{{ module }}/{{ row.id }}/status">
+                <input type="hidden" name="status" value="{{ next_status }}">
+                <button type="submit">{{ next_status }}</button>
+              </form>
+              {% endif %}
+            {% endfor %}
+            <form method="post" action="/records/{{ module }}/{{ row.id }}/delete" onsubmit="return confirm('确认删除这条记录？')">
+              <button type="submit">删除</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not records %}
+      <tr><td colspan="{{ config.fields|length + 4 }}" class="empty">暂无数据</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

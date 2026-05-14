@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set title = config.title ~ "导入预览" %}
+{% block content %}
+<div class="hero compact">
+  <h1>{{ config.title }}导入预览</h1>
+  <p>模板版本：{{ template_version or "未识别旧模板" }}。先校验、再确认导入，错误数据不会入库。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>可导入</span><strong>{{ valid_rows|length }}</strong></div>
+  <div class="metric warn"><span>错误行</span><strong>{{ error_rows|length }}</strong></div>
+  <div class="metric"><span>字段数</span><strong>{{ config.fields|length }}</strong></div>
+  <div class="metric"><span>模块</span><strong>{{ config.title }}</strong></div>
+</div>
+
+<div class="toolbar">
+  <div class="actions">
+    <a class="button ghost" href="/records/{{ module }}">返回列表</a>
+    {% if error_rows %}
+      <a class="button ghost" href="/records/{{ module }}/import-errors/{{ token }}">下载错误报告</a>
+    {% endif %}
+    {% if valid_rows %}
+      <form method="post" action="/records/{{ module }}/confirm-import">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit">确认导入 {{ valid_rows|length }} 行</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if error_rows %}
+<section class="form-panel">
+  <h2 class="section-title">错误行</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>行号</th><th>错误原因</th>{% for field in config.fields %}<th>{{ field }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in error_rows %}
+        <tr>
+          <td>{{ row.row_no }}</td>
+          <td class="desc-cell">{{ row.errors|join("；") }}</td>
+          {% for field in config.fields %}<td>{{ row.data.get(field, "") }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="form-panel section-gap">
+  <h2 class="section-title">可导入数据</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>行号</th>{% for field in config.fields %}<th>{{ field }}</th>{% endfor %}<th>状态</th><th>备注</th></tr></thead>
+      <tbody>
+        {% for row in valid_rows %}
+        <tr>
+          <td>{{ row.row_no }}</td>
+          {% for field in config.fields %}<td>{{ row.data.get(field, "") }}</td>{% endfor %}
+          <td><span class="status">{{ row.status }}</span></td>
+          <td>{{ row.remark }}</td>
+        </tr>
+        {% endfor %}
+        {% if not valid_rows %}
+          <tr><td colspan="{{ config.fields|length + 3 }}" class="empty">没有可导入数据</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

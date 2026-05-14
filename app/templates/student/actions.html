@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set title = "学生操作中心" %}
+{% block content %}
+<div class="hero compact">
+  <h1>学生操作中心</h1>
+  <p>这里对应 Excel 中的学生在线报名、德育活动申报、学生评教、任务凭证提交等学生侧功能。</p>
+</div>
+
+<div class="student-action-grid">
+  <section class="form-panel">
+    <h2 class="section-title">社团/课程在线报名</h2>
+    <form method="post" action="/student/club-signup" class="stack-form">
+      <label>
+        <span>选择社团</span>
+        <select name="club" required>
+          {% for row in clubs %}
+            <option value="{{ row.data.get('社团', '') }}">{{ row.data.get("社团", "") }} - {{ row.data.get("活动时间", "") }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">提交报名</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">德育实践活动申报</h2>
+    <form method="post" action="/student/moral" enctype="multipart/form-data" class="stack-form">
+      <label><span>活动内容</span><input name="content" required></label>
+      <label><span>活动日期</span><input name="date" placeholder="2026-05-08" required></label>
+      <label><span>时长</span><input name="hours" placeholder="以0.5小时为单位" required></label>
+      <label><span>证明人</span><input name="witness" required></label>
+      <label><span>定位说明</span><input name="location" placeholder="如：校内报告厅 / 经度纬度 / 活动地点"></label>
+      <label><span>证明材料</span><input type="file" name="evidence" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></label>
+      <button type="submit">提交审核</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">学生评教提交</h2>
+    {% if evaluations %}
+    <form method="post" action="/student/evaluation" class="stack-form">
+      <label>
+        <span>评教任务</span>
+        <select name="task" required>
+          {% for row in evaluations %}
+            <option value="{{ row.data.get('任务名称', '') }}">{{ row.data.get("任务名称", "") }} - {{ row.data.get("评价对象", "") }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label><span>教学态度</span><input name="attitude" type="number" min="0" max="100" value="90" required></label>
+      <label><span>教学内容</span><input name="content" type="number" min="0" max="100" value="90" required></label>
+      <label><span>教学方法</span><input name="method" type="number" min="0" max="100" value="90" required></label>
+      <label><span>课堂管理</span><input name="management" type="number" min="0" max="100" value="90" required></label>
+      <label><span>育人成效</span><input name="education" type="number" min="0" max="100" value="90" required></label>
+      <label><span>意见</span><textarea name="comment" rows="3"></textarea></label>
+      <button type="submit">提交评教</button>
+    </form>
+    {% else %}
+      <div class="empty-card">暂无待提交评教任务</div>
+    {% endif %}
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">团委任务凭证提交</h2>
+    <form method="post" action="/student/task" enctype="multipart/form-data" class="stack-form">
+      <label><span>任务名称</span><input name="task" placeholder="如志愿服务、团委活动" required></label>
+      <label><span>完成说明</span><textarea name="description" rows="3" required></textarea></label>
+      <label><span>照片/定位说明</span><input name="proof" placeholder="照片内容、拍摄场景或补充说明"></label>
+      <label><span>定位说明</span><input name="location" placeholder="如：校门口志愿岗 / 活动地点"></label>
+      <label><span>证明材料</span><input type="file" name="evidence" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></label>
+      <button type="submit">提交凭证</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set title = "评教结果详情" %}
+{% block content %}
+<div class="hero compact">
+  <h1>{{ summary.name }}</h1>
+  <p>{{ summary.target }} · {{ summary.class_name or "全部班级" }} · {{ summary.start_date }} - {{ summary.end_date }}</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>参评人数</span><strong>{{ summary.submitted }} / {{ summary.total }}</strong></div>
+  <div class="metric warn"><span>参评率</span><strong>{{ summary.rate }}%</strong></div>
+  <div class="metric"><span>综合均分</span><strong>{{ summary.average }}</strong></div>
+  <div class="metric"><span>任务状态</span><strong>{{ summary.status }}</strong></div>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">指标均分</h2>
+    {% for indicator in indicators %}
+      <div class="bar-row">
+        <span>{{ indicator }}</span>
+        <div class="bar"><i style="width: {{ summary.indicator_scores.get(indicator, 0) }}%"></i></div>
+        <em>{{ summary.indicator_scores.get(indicator, 0) }}</em>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">任务信息</h2>
+    <p class="muted-text">评价对象：{{ summary.target }}</p>
+    <p class="muted-text">评价范围：{{ summary.class_name or "全部学生" }}</p>
+    <p class="muted-text">参评情况：{{ summary.submitted }} 人已提交，参评率 {{ summary.rate }}%。</p>
+  </section>
+</div>
+
+<h2 class="section-title section-gap">学生评价明细</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>学生</th>
+        <th>综合评分</th>
+        {% for indicator in indicators %}<th>{{ indicator }}</th>{% endfor %}
+        <th>意见</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in summary.responses %}
+      <tr>
+        <td>{{ row.data.get("学生", "") }}</td>
+        <td>{{ row.data.get("评分", "") }}</td>
+        {% for indicator in indicators %}<td>{{ row.data.get(indicator, "") }}</td>{% endfor %}
+        <td class="desc-cell">{{ row.data.get("意见", "") }}</td>
+      </tr>
+      {% endfor %}
+      {% if not summary.responses %}<tr><td colspan="{{ indicators|length + 3 }}" class="empty">暂无评价提交</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

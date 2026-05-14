@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set title = "审批中心" %}
+{% block content %}
+<div class="hero compact">
+  <h1>审批中心</h1>
+  <p>集中处理调课、代课、停课、成绩提交、评教任务、社团招募和德育审核等待办。</p>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>模块</th>
+        <th>事项</th>
+        <th>补充信息</th>
+        <th>当前状态</th>
+        <th>当前节点</th>
+        <th>更新时间</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.module_title }}</td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.subtitle }}</td>
+        <td><span class="status">{{ item.status }}</span></td>
+        <td>{{ item.step }}</td>
+        <td>{{ item.updated_at }}</td>
+        <td class="op">
+          <a href="/approvals/{{ item.module }}/{{ item.id }}">详情</a>
+          {% for next_status in item.transitions %}
+            {% if next_status != item.status %}
+            <form method="post" action="/approvals/{{ item.module }}/{{ item.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="{{ next_status }}">
+              <input name="comment" placeholder="审批意见">
+              <button type="submit">{{ next_status }}</button>
+            </form>
+            {% endif %}
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not items %}
+      <tr><td colspan="7" class="empty">暂无待办事项</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

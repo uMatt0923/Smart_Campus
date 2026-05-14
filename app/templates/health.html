@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set title = "数据结构健康检查" %}
+{% block content %}
+<div class="hero compact">
+  <h1>数据结构健康检查</h1>
+  <p>当前系统保留 records 兼容层，同时同步到正式业务表，便于逐步升级到最终版数据结构。</p>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">兼容层 records 数据</h2>
+    <table>
+      <thead><tr><th>模块</th><th>数量</th></tr></thead>
+      <tbody>
+        {% for row in module_counts %}
+          <tr><td>{{ row.module }}</td><td>{{ row.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">正式业务表数据</h2>
+    <table>
+      <thead><tr><th>数据表</th><th>数量</th></tr></thead>
+      <tbody>
+        {% for row in table_counts %}
+          <tr><td>{{ row.table }}</td><td>{{ row.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

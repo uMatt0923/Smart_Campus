@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% set title = "需求完成度看板" %}
+{% block content %}
+<div class="hero compact">
+  <h1>需求完成度看板</h1>
+  <p>以 Excel 原始需求为总清单，跟踪每条需求的系统映射、交付状态和测试结果。</p>
+</div>
+
+<div class="toolbar">
+  <form method="get" class="search">
+    <select name="source_module" onchange="this.form.submit()">
+      <option value="">全部原表模块</option>
+      {% for name in source_modules %}
+        <option value="{{ name }}" {% if selected_source_module == name %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <div class="actions">
+    <a class="button ghost" href="/requirements">需求明细</a>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>Excel需求总数</span><strong>{{ summary.total }}</strong></div>
+  <div class="metric"><span>已完成</span><strong>{{ summary.done }}</strong></div>
+  <div class="metric warn"><span>需确认</span><strong>{{ summary.confirm }}</strong></div>
+  <div class="metric"><span>完成率</span><strong>{{ summary.rate }}%</strong></div>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">交付状态分布</h2>
+    {% for status, count in summary.status_counts.items() %}
+      <div class="bar-row">
+        <span>{{ status }}</span>
+        <div class="bar"><i style="width: {{ (count / summary.total * 100)|round(1) if summary.total else 0 }}%"></i></div>
+        <em>{{ count }}</em>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">优先级分布</h2>
+    {% for priority, count in summary.priority_counts.items() %}
+      <div class="bar-row">
+        <span>{{ priority }}</span>
+        <div class="bar"><i style="width: {{ (count / summary.total * 100)|round(1) if summary.total else 0 }}%"></i></div>
+        <em>{{ count }}</em>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+
+<h2 class="section-title section-gap">按 Excel 原表模块</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Excel模块</th><th>总数</th><th>已完成</th><th>开发中</th><th>未开始</th><th>需确认</th><th>完成率</th><th>入口</th></tr></thead>
+    <tbody>
+      {% for row in by_source %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.total }}</td>
+        <td>{{ row.done }}</td>
+        <td>{{ row.doing }}</td>
+        <td>{{ row.todo }}</td>
+        <td>{{ row.confirm }}</td>
+        <td>{{ row.rate }}%</td>
+        <td><a href="/requirements?source_module={{ row.name }}">查看明细</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="report-grid section-gap">
+  <section class="report-panel">
+    <h2 class="section-title">系统模块覆盖</h2>
+    {% for module, count in summary.mapped_counts.items() %}
+      <div class="bar-row">
+        <span>{{ module }}</span>
+        <div class="bar"><i style="width: {{ (count / summary.total * 100)|round(1) if summary.total else 0 }}%"></i></div>
+        <em>{{ count }}</em>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">最近 12 条需求</h2>
+    {% for item in items[:12] %}
+      <a class="todo-item" href="/requirements?q={{ item.detail or item.function_point }}">
+        <span>{{ item.source_module }} · {{ item.module_title }}</span>
+        <strong>{{ item.detail or item.function_point }}</strong>
+        <em>{{ item.display_status }} · {{ item.priority }}</em>
+      </a>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

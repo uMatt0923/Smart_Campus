@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% set title = "团委工作台" %}
+{% block content %}
+<div class="hero compact">
+  <h1>团委工作台</h1>
+  <p>集中处理团员信息、社团活动、德育审核、任务凭证、表彰发布和学生成长档案。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>团员人数</span><strong>{{ league_members|length }}</strong></div>
+  <div class="metric"><span>社团数量</span><strong>{{ clubs|length }}</strong></div>
+  <div class="metric warn"><span>待审核德育</span><strong>{{ pending_moral|length }}</strong></div>
+  <div class="metric warn"><span>待审核任务</span><strong>{{ pending_tasks|length }}</strong></div>
+</div>
+
+<div class="student-action-grid">
+  <section class="form-panel">
+    <h2 class="section-title">发布社团/课程</h2>
+    <form method="post" action="/youth/club" class="stack-form">
+      <label><span>社团/课程名称</span><input name="club" required></label>
+      <label><span>指导老师</span><input name="instructor" required></label>
+      <label><span>招募人数</span><input name="capacity" required></label>
+      <label><span>活动时间地点</span><input name="activity_time" required></label>
+      <button type="submit">发布并开放报名</button>
+    </form>
+  </section>
+
+  <section class="form-panel">
+    <h2 class="section-title">发布表彰记录</h2>
+    <form method="post" action="/youth/honor" class="stack-form">
+      <label><span>学生姓名</span><input name="student" required></label>
+      <label><span>表彰名称</span><input name="honor" required></label>
+      <label><span>表彰日期</span><input name="date" placeholder="2026-05-09" required></label>
+      <button type="submit">发布表彰</button>
+    </form>
+  </section>
+</div>
+
+<div class="report-grid section-gap">
+  <section class="report-panel">
+    <h2 class="section-title">德育实践待审核</h2>
+    <table>
+      <thead><tr><th>学生</th><th>活动</th><th>时长</th><th>定位</th><th>材料</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for row in pending_moral %}
+        <tr>
+          <td>{{ row.data.get("学生", "") }}</td>
+          <td>{{ row.data.get("活动内容", "") }}</td>
+          <td>{{ row.data.get("时长", "") }}</td>
+          <td>{{ row.data.get("定位说明", "") }}</td>
+          <td>{% if row.data.get("证明材料") %}<a href="/evidence/moral_records/{{ row.id }}/download">下载</a>{% else %}<span class="muted-text">无</span>{% endif %}</td>
+          <td class="op">
+            <form method="post" action="/youth/moral/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="通过">
+              <input name="comment" placeholder="意见">
+              <button type="submit">通过</button>
+            </form>
+            <form method="post" action="/youth/moral/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="驳回">
+              <input name="comment" placeholder="原因">
+              <button type="submit">驳回</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not pending_moral %}<tr><td colspan="6" class="empty">暂无待审核德育记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">任务凭证待审核</h2>
+    <table>
+      <thead><tr><th>学生</th><th>任务</th><th>说明</th><th>定位</th><th>材料</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for row in pending_tasks %}
+        <tr>
+          <td>{{ row.data.get("学生", "") }}</td>
+          <td>{{ row.data.get("任务名称", "") }}</td>
+          <td>{{ row.data.get("说明", "") }}</td>
+          <td>{{ row.data.get("定位说明", "") }}</td>
+          <td>{% if row.data.get("证明材料") %}<a href="/evidence/task_submissions/{{ row.id }}/download">下载</a>{% else %}<span class="muted-text">无</span>{% endif %}</td>
+          <td class="op">
+            <form method="post" action="/youth/task/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="通过">
+              <input name="comment" placeholder="意见">
+              <button type="submit">通过</button>
+            </form>
+            <form method="post" action="/youth/task/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="驳回">
+              <input name="comment" placeholder="原因">
+              <button type="submit">驳回</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not pending_tasks %}<tr><td colspan="6" class="empty">暂无待审核任务凭证</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">社团报名概览</h2>
+    <table>
+      <thead><tr><th>学生</th><th>社团</th><th>报名时间</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in signups[:10] %}
+        <tr><td>{{ row.data.get("学生", "") }}</td><td>{{ row.data.get("社团", "") }}</td><td>{{ row.data.get("报名时间", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not signups %}<tr><td colspan="4" class="empty">暂无社团报名</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">表彰与荣誉</h2>
+    <table>
+      <thead><tr><th>学生</th><th>表彰</th><th>日期</th><th>部门</th></tr></thead>
+      <tbody>
+        {% for row in honors[:10] %}
+        <tr><td>{{ row.data.get("学生", "") }}</td><td>{{ row.data.get("表彰名称", "") }}</td><td>{{ row.data.get("表彰日期", "") }}</td><td>{{ row.data.get("发布部门", "") }}</td></tr>
+        {% endfor %}
+        {% if not honors %}<tr><td colspan="4" class="empty">暂无表彰记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

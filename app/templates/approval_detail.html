@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set title = "审批详情" %}
+{% block content %}
+<div class="hero compact">
+  <h1>{{ config.title }}审批详情</h1>
+  <p>当前状态：{{ record.status }}；当前节点：{{ step }}</p>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">业务信息</h2>
+    <table>
+      <tbody>
+        {% for field in config.fields %}
+        <tr><th>{{ field }}</th><td>{{ data.get(field, "") }}</td></tr>
+        {% endfor %}
+        <tr><th>备注</th><td>{{ record.remark }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">审批历史</h2>
+    {% for log in logs %}
+      <div class="todo-item">
+        <span>{{ log.created_at }} · {{ log.operator }}（{{ log.operator_role }}）</span>
+        <strong>{{ log.from_status }} → {{ log.to_status }}</strong>
+        <em>{{ log.comment or "无审批意见" }}</em>
+      </div>
+    {% endfor %}
+    {% if not logs %}
+      <div class="empty-card">暂无审批记录</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

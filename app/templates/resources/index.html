@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set title = "教学资源库" %}
+{% block content %}
+<div class="hero compact">
+  <h1>教学资源库</h1>
+  <p>按 Excel 要求集中管理教学计划、实训计划、申购表、教改计划、思政案例、课件、试卷、答案解析和职教高考真题。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>资源总数</span><strong>{{ resources|length }}</strong></div>
+  <div class="metric"><span>资源分类</span><strong>{{ resource_types|length }}</strong></div>
+  <div class="metric warn"><span>当前筛选</span><strong>{{ selected_type or "全部" }}</strong></div>
+  <div class="metric"><span>权限范围</span><strong>{{ user.display_name }}</strong></div>
+</div>
+
+{% if user.role in ["admin", "teacher", "academic"] %}
+<section class="form-panel">
+  <h2 class="section-title">上传教学资源</h2>
+  <form method="post" action="/resources" enctype="multipart/form-data" class="form-grid">
+    <label>
+      <span>资源类型</span>
+      <select name="resource_type" required>
+        {% for item in resource_types %}
+          <option>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label><span>课程</span><input name="course" placeholder="如：语文、电子商务、计算机基础"></label>
+    <label class="full"><span>标题</span><input name="title" required placeholder="资源标题"></label>
+    <label class="full"><span>说明</span><textarea name="description" rows="3" placeholder="适用班级、学期、版本或补充说明"></textarea></label>
+    <label class="full"><span>附件</span><input type="file" name="file"></label>
+    <div class="form-actions full">
+      <button type="submit">上传资源</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<div class="toolbar section-gap">
+  <form method="get" class="search">
+    <select name="resource_type">
+      <option value="">全部类型</option>
+      {% for item in resource_types %}
+        <option value="{{ item }}" {% if selected_type == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <input name="q" value="{{ q }}" placeholder="按标题、课程、上传人搜索">
+    <button type="submit">筛选</button>
+  </form>
+  <div class="actions">
+    <a class="button ghost" href="/records/teaching_resources/export">导出 Excel</a>
+    <a class="button ghost" href="/records/teaching_resources/template">下载模板</a>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>资源类型</th>
+        <th>课程</th>
+        <th>标题</th>
+        <th>上传人</th>
+        <th>说明</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in resources %}
+      <tr>
+        <td>{{ row.id }}</td>
+        <td>{{ row.data.get("资源类型", "") }}</td>
+        <td>{{ row.data.get("课程", "") }}</td>
+        <td>{{ row.data.get("标题", "") }}</td>
+        <td>{{ row.data.get("上传人", "") }}</td>
+        <td class="desc-cell">{{ row.data.get("说明", "") }}</td>
+        <td><span class="status">{{ row.status }}</span></td>
+        <td class="op">
+          {% if row.data.get("文件路径") %}
+            <a href="/resources/download/{{ row.id }}">下载</a>
+          {% else %}
+            <span class="muted-text">无附件</span>
+          {% endif %}
+          {% if user.role in ["admin", "teacher", "academic"] and row.status != "已归档" %}
+            <form method="post" action="/resources/{{ row.id }}/archive">
+              <button type="submit">归档</button>
+            </form>
+          {% endif %}
+          {% if user.role in ["admin", "teacher", "academic"] %}
+            <a href="/records/teaching_resources/{{ row.id }}/edit">编辑</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not resources %}
+      <tr><td colspan="8" class="empty">暂无教学资源</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

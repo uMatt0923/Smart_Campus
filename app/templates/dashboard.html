@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% set title = "首页仪表盘" %}
+{% block content %}
+<div class="hero">
+  {% if is_student %}
+    <h1>{{ user.display_name }}的校园服务</h1>
+    <p>查看课程、成绩、评教任务、社团活动、德育实践和个人荣誉。</p>
+  {% elif user.role == "teacher" %}
+    <h1>{{ user.display_name }}的教学工作台</h1>
+    <p>处理课程考勤、调课申请、成绩录入、教学文档和评教反馈。</p>
+  {% else %}
+    <h1>智慧校园工作台</h1>
+    <p>统一管理教务、成绩、教学评价、团委德育、审批待办和统计报表。</p>
+  {% endif %}
+</div>
+
+{% if is_student %}
+<div class="metrics">
+  <div class="metric">
+    <span>我的课程入口</span>
+    <strong>{{ cards|length }}</strong>
+  </div>
+  <div class="metric">
+    <span>已确认德育小时</span>
+    <strong>{{ student_moral_hours }}</strong>
+  </div>
+  <div class="metric warn">
+    <span>德育完成进度</span>
+    <strong>{{ student_moral_percent }}%</strong>
+  </div>
+  <div class="metric">
+    <span>我的成绩记录</span>
+    <strong>{{ student_grades|length }}</strong>
+  </div>
+</div>
+
+<div class="dashboard-layout">
+  <section>
+    <h2 class="section-title">学生服务</h2>
+    <div class="quick-grid">
+      <a class="card" href="/student/workbench">
+        <span class="card-icon">我</span>
+        <strong>学生工作台</strong>
+        <em>成绩、德育、报名、荣誉</em>
+      </a>
+      <a class="card" href="/student/actions">
+        <span class="card-icon">办</span>
+        <strong>学生操作中心</strong>
+        <em>报名、申报、评教、提交凭证</em>
+      </a>
+    </div>
+    <div class="module-directory">
+      {% for group in dashboard_groups %}
+      <details class="module-group" {% if loop.first %}open{% endif %}>
+        <summary class="module-summary">
+          <span class="module-summary-main">
+            <strong>{{ group.title }}</strong>
+            <em>{{ group.module_count }} 个入口 · {{ group.record_count }} 条数据</em>
+          </span>
+          <span class="module-summary-action">展开</span>
+        </summary>
+        <div class="module-list">
+          {% for card in group.cards %}
+          <a class="module-card" href="/records/{{ card.key }}">
+            <span class="card-icon">{{ card.icon }}</span>
+            <span class="module-card-text">
+              <strong>{{ card.title }}</strong>
+              <em>进入查看</em>
+            </span>
+            <b class="module-enter">进入</b>
+          </a>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+
+    <h2 class="section-title section-gap">我的成绩</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>课程</th><th>总评</th><th>等级</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for grade in student_grades %}
+          <tr><td>{{ grade.course }}</td><td>{{ grade.total }}</td><td>{{ grade.level }}</td><td><span class="status">{{ grade.status }}</span></td></tr>
+          {% endfor %}
+          {% if not student_grades %}
+          <tr><td colspan="4" class="empty">暂无成绩记录</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="todo-panel">
+    <h2 class="section-title">我的校园动态</h2>
+    {% for item in student_activities %}
+      <a class="todo-item" href="/records/{{ item.module }}">
+        <span>{{ item.module_title }}</span>
+        <strong>{{ item.title }}</strong>
+        <em>{{ item.status }}</em>
+      </a>
+    {% endfor %}
+    {% if not student_activities %}
+      <div class="empty-card">暂无校园动态</div>
+    {% endif %}
+  </aside>
+</div>
+{% else %}
+<div class="metrics">
+  <div class="metric">
+    <span>业务模块</span>
+    <strong>{{ overview.module_count }}</strong>
+  </div>
+  <div class="metric">
+    <span>业务数据</span>
+    <strong>{{ overview.record_count }}</strong>
+  </div>
+  <div class="metric warn">
+    <span>待办/进行中</span>
+    <strong>{{ overview.pending_count }}</strong>
+  </div>
+  <div class="metric">
+    <span>已确认德育小时</span>
+    <strong>{{ overview.moral_hours }}</strong>
+  </div>
+</div>
+
+<div class="dashboard-layout">
+  <section>
+    <h2 class="section-title">业务模块</h2>
+    {% if user.role in ["teacher", "academic", "youth"] %}
+    <div class="quick-grid">
+      {% if user.role == "teacher" %}
+      <a class="card" href="/teacher/workbench">
+        <span class="card-icon">师</span>
+        <strong>教师工作台</strong>
+        <em>考勤、调课、成绩、文档</em>
+      </a>
+      {% endif %}
+      {% if user.role == "academic" %}
+      <a class="card" href="/academic/workbench">
+        <span class="card-icon">教</span>
+        <strong>教务科工作台</strong>
+        <em>成绩、补考、考勤、调课</em>
+      </a>
+      {% endif %}
+      {% if user.role == "youth" %}
+      <a class="card" href="/youth/workbench">
+        <span class="card-icon">团</span>
+        <strong>团委工作台</strong>
+        <em>团员、社团、德育、表彰</em>
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="module-directory">
+      {% for group in dashboard_groups %}
+      <details class="module-group" {% if loop.first %}open{% endif %}>
+        <summary class="module-summary">
+          <span class="module-summary-main">
+            <strong>{{ group.title }}</strong>
+            <em>{{ group.module_count }} 个模块 · {{ group.record_count }} 条数据</em>
+          </span>
+          <span class="module-summary-action">展开</span>
+        </summary>
+        <div class="module-list">
+          {% for card in group.cards %}
+          <a class="module-card" href="/records/{{ card.key }}">
+            <span class="card-icon">{{ card.icon }}</span>
+            <span class="module-card-text">
+              <strong>{{ card.title }}</strong>
+              <em>{{ card.total }} 条数据</em>
+            </span>
+            <b class="module-enter">进入</b>
+          </a>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="todo-panel">
+    <h2 class="section-title">待办提醒</h2>
+    {% for item in pending_items %}
+      <a class="todo-item" href="/records/{{ item.module }}">
+        <span>{{ item.module_title }}</span>
+        <strong>{{ item.title }}</strong>
+        <em>{{ item.status }}</em>
+      </a>
+    {% endfor %}
+    {% if not pending_items %}
+      <div class="empty-card">暂无待办事项</div>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

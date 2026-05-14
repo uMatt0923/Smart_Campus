@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% set title = "统计报表" %}
+{% block content %}
+<div class="hero compact">
+  <h1>统计报表</h1>
+  <p>面向教务、团委和校领导的综合数据看板，支持按学期、年级、专业部、班级、课程和教师筛选。</p>
+</div>
+
+<form method="get" class="form-panel report-filter">
+  <div class="form-grid">
+    <label>
+      <span>学期</span>
+      <select name="semester">
+        <option value="">全部</option>
+        {% for item in options.semester %}
+          <option value="{{ item }}" {% if filters.semester == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>年级</span>
+      <select name="grade">
+        <option value="">全部</option>
+        {% for item in options.grade %}
+          <option value="{{ item }}" {% if filters.grade == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>专业部</span>
+      <select name="major">
+        <option value="">全部</option>
+        {% for item in options.major %}
+          <option value="{{ item }}" {% if filters.major == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>班级</span>
+      <select name="class_name">
+        <option value="">全部</option>
+        {% for item in options.class_name %}
+          <option value="{{ item }}" {% if filters.class_name == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>课程</span>
+      <select name="course">
+        <option value="">全部</option>
+        {% for item in options.course %}
+          <option value="{{ item }}" {% if filters.course == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>教师</span>
+      <select name="teacher">
+        <option value="">全部</option>
+        {% for item in options.teacher %}
+          <option value="{{ item }}" {% if filters.teacher == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="form-actions">
+    <a class="button ghost" href="/reports">重置</a>
+    <a class="button ghost" href="/reports/export{% if filter_query %}?{{ filter_query }}{% endif %}">导出 Excel</a>
+    <button type="submit">应用筛选</button>
+  </div>
+</form>
+
+<div class="metrics section-gap">
+  <div class="metric"><span>成绩平均分</span><strong>{{ summary.average_score }}</strong></div>
+  <div class="metric warn"><span>不及格人数</span><strong>{{ summary.failed_count }}</strong></div>
+  <div class="metric"><span>考勤出勤率</span><strong>{{ summary.attendance_rate }}%</strong></div>
+  <div class="metric"><span>评教均分</span><strong>{{ summary.evaluation_average }}</strong></div>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>评教提交数</span><strong>{{ summary.evaluation_count }}</strong></div>
+  <div class="metric"><span>团员占比</span><strong>{{ summary.league_rate }}%</strong></div>
+  <div class="metric"><span>招募中社团</span><strong>{{ summary.open_clubs }} / {{ summary.club_count }}</strong></div>
+  <div class="metric"><span>筛选记录</span><strong>{{ summary.record_count }}</strong></div>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">成绩等级分布</h2>
+    {% for level, count in grade_level_counts.items() %}
+      <div class="bar-row">
+        <span>{{ level }}</span>
+        <div class="bar"><i style="width: {{ count * 18 }}%"></i></div>
+        <em>{{ count }}</em>
+      </div>
+    {% endfor %}
+    {% if not grade_level_counts %}
+      <div class="empty-card">暂无成绩数据</div>
+    {% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">课程成绩分析</h2>
+    {% for item in grade_by_course %}
+      <div class="bar-row">
+        <span>{{ item.name }}</span>
+        <div class="bar"><i style="width: {{ item.average }}%"></i></div>
+        <em>{{ item.average }}</em>
+      </div>
+    {% endfor %}
+    {% if not grade_by_course %}
+      <div class="empty-card">暂无课程成绩</div>
+    {% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">班级考勤分析</h2>
+    {% for item in attendance_by_class %}
+      <div class="bar-row">
+        <span>{{ item.class_name }}</span>
+        <div class="bar"><i style="width: {{ item.rate }}%"></i></div>
+        <em>{{ item.rate }}%</em>
+      </div>
+    {% endfor %}
+    {% if not attendance_by_class %}
+      <div class="empty-card">暂无考勤数据</div>
+    {% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">教师评教汇总</h2>
+    {% for item in evaluation_teacher_summary %}
+      <div class="bar-row">
+        <span>{{ item.teacher }}</span>
+        <div class="bar"><i style="width: {{ item.average }}%"></i></div>
+        <em>{{ item.average }}</em>
+      </div>
+    {% endfor %}
+    {% if not evaluation_teacher_summary %}
+      <div class="empty-card">暂无评教提交</div>
+    {% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">德育 100 小时进度</h2>
+    {% for item in moral_progress[:8] %}
+      <div class="bar-row">
+        <span>{{ item.student }}</span>
+        <div class="bar"><i style="width: {{ item.percent }}%"></i></div>
+        <em>{{ item.hours }}h</em>
+      </div>
+    {% endfor %}
+    {% if not moral_progress %}
+      <div class="empty-card">暂无已通过德育记录</div>
+    {% endif %}
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">团委数据概览</h2>
+    <div class="big-number">{{ league_summary.league_total }} / {{ league_summary.student_total }}</div>
+    <p class="muted-text">团员数 / 学生数，团员占比 {{ league_summary.league_rate }}%</p>
+    <p class="muted-text">社团总数 {{ league_summary.club_count }}，招募中 {{ league_summary.open_clubs }}</p>
+  </section>
+</div>
+
+<h2 class="section-title section-gap">筛选后明细入口</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>分析项</th><th>当前结果</th><th>可继续处理</th></tr></thead>
+    <tbody>
+      <tr><td>成绩分析</td><td>平均分 {{ summary.average_score }}，不及格 {{ summary.failed_count }} 条</td><td><a href="/records/grades">进入成绩台账</a></td></tr>
+      <tr><td>考勤分析</td><td>出勤率 {{ summary.attendance_rate }}%</td><td><a href="/records/attendance">进入考勤台账</a></td></tr>
+      <tr><td>评教分析</td><td>评教均分 {{ summary.evaluation_average }}，提交 {{ summary.evaluation_count }} 条</td><td><a href="/evaluations">进入评教中心</a></td></tr>
+      <tr><td>德育分析</td><td>已通过德育学生 {{ moral_progress|length }} 人</td><td><a href="/records/moral_records">进入德育台账</a></td></tr>
+      <tr><td>团委分析</td><td>团员占比 {{ league_summary.league_rate }}%，社团 {{ league_summary.club_count }} 个</td><td><a href="/youth/workbench">进入团委工作台</a></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

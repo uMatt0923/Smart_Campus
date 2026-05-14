@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% set title = "教务科工作台" %}
+{% block content %}
+<div class="hero compact">
+  <h1>教务科工作台</h1>
+  <p>集中处理成绩提交、退回、锁定、补考名单、调课申请和考勤概览。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>成绩总数</span><strong>{{ grades|length }}</strong></div>
+  <div class="metric warn"><span>待处理成绩</span><strong>{{ submitted|length }}</strong></div>
+  <div class="metric"><span>已锁定成绩</span><strong>{{ locked|length }}</strong></div>
+  <div class="metric warn"><span>不及格记录</span><strong>{{ failed|length }}</strong></div>
+</div>
+
+<div class="toolbar">
+  <div class="actions">
+    <a class="button ghost" href="/records/grades">进入成绩管理</a>
+    <a class="button ghost" href="/records/course_changes">进入调课审批</a>
+    <a class="button ghost" href="/reports">统计报表</a>
+    <form method="post" action="/academic/make-retake">
+      <button type="submit">生成补考名单</button>
+    </form>
+  </div>
+</div>
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">待处理成绩单</h2>
+    <table>
+      <thead><tr><th>学生</th><th>课程</th><th>总评</th><th>等级</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for row in submitted %}
+        <tr>
+          <td>{{ row.data.get("姓名", "") }}</td>
+          <td>{{ row.data.get("课程", "") }}</td>
+          <td>{{ row.data.get("总评", "") }}</td>
+          <td>{{ row.data.get("总评等级", "") }}</td>
+          <td><span class="status">{{ row.status }}</span></td>
+          <td class="op">
+            <form method="post" action="/academic/grade/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="已锁定">
+              <input name="comment" placeholder="意见">
+              <button type="submit">锁定</button>
+            </form>
+            <form method="post" action="/academic/grade/{{ row.id }}/status" class="inline-approval">
+              <input type="hidden" name="status" value="已退回">
+              <input name="comment" placeholder="退回原因">
+              <button type="submit">退回</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not submitted %}<tr><td colspan="6" class="empty">暂无待处理成绩</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">未提交/暂存成绩提醒</h2>
+    <table>
+      <thead><tr><th>学生</th><th>课程</th><th>总评</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in draft %}
+        <tr><td>{{ row.data.get("姓名", "") }}</td><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("总评", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not draft %}<tr><td colspan="4" class="empty">暂无暂存成绩</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">补考名单预览</h2>
+    <table>
+      <thead><tr><th>学生</th><th>课程</th><th>总评</th><th>等级</th></tr></thead>
+      <tbody>
+        {% for row in failed %}
+        <tr><td>{{ row.data.get("姓名", "") }}</td><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("总评", "") }}</td><td>{{ row.data.get("总评等级", "") }}</td></tr>
+        {% endfor %}
+        {% if not failed %}<tr><td colspan="4" class="empty">暂无不及格记录</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">课程调整申请</h2>
+    <table>
+      <thead><tr><th>类型</th><th>课程</th><th>申请教师</th><th>状态</th></tr></thead>
+      <tbody>
+        {% for row in course_changes[:8] %}
+        <tr><td>{{ row.data.get("类型", "") }}</td><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("申请教师", "") }}</td><td><span class="status">{{ row.status }}</span></td></tr>
+        {% endfor %}
+        {% if not course_changes %}<tr><td colspan="4" class="empty">暂无课程调整申请</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2 class="section-title section-gap">考勤概览</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>日期</th><th>课程</th><th>班级</th><th>应到</th><th>实到</th><th>缺勤</th></tr></thead>
+    <tbody>
+      {% for row in attendance[:10] %}
+      <tr><td>{{ row.data.get("日期", "") }}</td><td>{{ row.data.get("课程", "") }}</td><td>{{ row.data.get("班级", "") }}</td><td>{{ row.data.get("应到", "") }}</td><td>{{ row.data.get("实到", "") }}</td><td>{{ row.data.get("缺勤", "") }}</td></tr>
+      {% endfor %}
+      {% if not attendance %}<tr><td colspan="6" class="empty">暂无考勤记录</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

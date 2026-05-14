@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 - 智慧校园</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="login-page">
+  <form class="login-card" method="post" action="/login">
+    <h1>智慧校园管理系统</h1>
+    <p>教务、成绩、评教、团委与德育一体化工作台</p>
+    <div class="login-hint">
+      管理员：admin / admin123<br>
+      学生：student / student123<br>
+      教师：teacher / teacher123<br>
+      教务科：academic / academic123<br>
+      团委：youth / youth123<br>
+      校领导：leader / leader123
+    </div>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <label>账号</label>
+    <input name="username" value="admin" required>
+    <label>密码</label>
+    <input name="password" type="password" value="admin123" required>
+    <button type="submit">登录系统</button>
+  </form>
+</body>
+</html>

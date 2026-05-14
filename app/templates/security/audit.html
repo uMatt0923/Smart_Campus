@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% set title = "安全与审计" %}
+{% block content %}
+<div class="hero compact">
+  <h1>安全与审计</h1>
+  <p>集中查看登录记录、数据操作记录，并支持管理员备份数据库。</p>
+</div>
+
+<div class="metrics">
+  <div class="metric"><span>登录日志</span><strong>{{ login_logs|length }}</strong></div>
+  <div class="metric"><span>操作日志</span><strong>{{ operation_logs|length }}</strong></div>
+  <div class="metric warn"><span>备份权限</span><strong>{{ "可用" if can_backup else "只读" }}</strong></div>
+  <div class="metric"><span>当前用户</span><strong>{{ user.display_name }}</strong></div>
+</div>
+
+{% if can_backup %}
+<div class="toolbar">
+  <div class="actions">
+    <form method="post" action="/security/backup" onsubmit="return confirm('确认立即生成并下载数据库备份？')">
+      <button type="submit">生成数据库备份</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="report-grid">
+  <section class="report-panel">
+    <h2 class="section-title">最近登录记录</h2>
+    <table>
+      <thead><tr><th>账号</th><th>结果</th><th>原因</th><th>IP</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for row in login_logs[:20] %}
+        <tr>
+          <td>{{ row.username }}</td>
+          <td><span class="status">{{ "成功" if row.success else "失败" }}</span></td>
+          <td>{{ row.reason }}</td>
+          <td>{{ row.ip_address }}</td>
+          <td>{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+        {% if not login_logs %}<tr><td colspan="5" class="empty">暂无登录日志</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-panel">
+    <h2 class="section-title">最近操作记录</h2>
+    <table>
+      <thead><tr><th>模块</th><th>动作</th><th>操作人</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for row in operation_logs[:20] %}
+        <tr>
+          <td>{{ row.module }}</td>
+          <td>{{ row.action }}</td>
+          <td>{{ row.operator }}</td>
+          <td>{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+        {% if not operation_logs %}<tr><td colspan="4" class="empty">暂无操作日志</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2 class="section-title section-gap">操作日志明细</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>模块</th><th>记录ID</th><th>动作</th><th>操作人</th><th>角色</th><th>摘要</th><th>时间</th></tr></thead>
+    <tbody>
+      {% for row in operation_logs %}
+      <tr>
+        <td>{{ row.id }}</td>
+        <td>{{ row.module }}</td>
+        <td>{{ row.record_id or "" }}</td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.operator }}</td>
+        <td>{{ row.operator_role }}</td>
+        <td class="desc-cell">{{ row.summary }}</td>
+        <td>{{ row.created_at }}</td>
+      </tr>
+      {% endfor %}
+      {% if not operation_logs %}<tr><td colspan="8" class="empty">暂无操作日志</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
